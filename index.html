@@ -341,7 +341,7 @@ main{max-width:1180px;margin-inline:auto;padding-block:38px 30px}
   background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--accent) 32%,var(--card)),var(--card) 78%);box-shadow:0 28px 50px -18px rgba(0,0,0,.55)}
 .pcard svg{height:100%;width:auto;animation:float 6s ease-in-out infinite alternate;filter:drop-shadow(0 14px 18px rgba(0,0,0,.4))}
 .pcard.photo{padding:0;overflow:hidden;background:#fff}
-.pcard.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;border-radius:inherit}
+.pcard.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block;border-radius:inherit}
 .role{display:inline-block;margin:8px 0 22px;font:600 .9rem var(--f-head);letter-spacing:.26em;text-transform:uppercase;color:var(--hl)}
 [data-lang="ar"] .role{letter-spacing:0;font-size:1.4rem;text-transform:none}
 .about h2{font:900 clamp(2.1rem,6.4vw,4rem)/1.05 var(--f-name);margin:12px 0 0;letter-spacing:.03em;background:linear-gradient(100deg,var(--hl),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-wrap:balance}
@@ -696,7 +696,10 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
     try{localStorage.setItem('as-lang',l)}catch(e){}}
   $$('.lang').forEach(function(b){b.onclick=function(){setLang(b.dataset.l)}});
 
+  // ⚠️ CHANGEMENT DE LA PHOTO ICI ⚠️
+  // La photo doit s'appeler "portrait.jpg" et se trouver dans le dossier "images"
   var PORTRAIT='images/portrait.jpg';
+  
   $('#pcard').classList.add('photo');$('#pcard').innerHTML='<img src="'+PORTRAIT+'" alt="Benbraik Toufik" draggable="false">';
 
   document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('.tilt');if(!t)return;var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
