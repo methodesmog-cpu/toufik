@@ -396,6 +396,46 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 </style>
+
+<!-- === Firebase : connexion Firestore === -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDwWkxdgCTxXh98iUYOLZLHt-Fp0FAkkm1Y",
+    authDomain: "benbraik-sculpteur.firebaseapp.com",
+    projectId: "benbraik-sculpteur",
+    storageBucket: "benbraik-sculpteur.firebasestorage.app",
+    messagingSenderId: "890726432876",
+    appId: "1:890726432876:web:d3819de83d84d5c5a81849"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+
+  let latestWorks = null;
+  onSnapshot(
+    collection(db, "oeuvres"),
+    (snap) => {
+      const works = [];
+      snap.forEach(doc => works.push({ id: doc.id, ...doc.data() }));
+      latestWorks = works;
+      if (typeof window.__onFirestoreWorks === "function") {
+        window.__onFirestoreWorks(works);
+      }
+    },
+    (err) => console.error("Firestore error:", err)
+  );
+
+  window.__firestoreSubscribe = function(callback) {
+    window.__onFirestoreWorks = callback;
+    if (Array.isArray(latestWorks)) {
+      callback(latestWorks);
+    }
+  };
+</script>
+<!-- === /Firebase === -->
 </head>
 <body>
 <div id="app" lang="fr" dir="ltr">
@@ -462,7 +502,7 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
       <span class="eyebrow" data-i18n="eyebrow"></span>
       <h2 data-i18n="works_title"></h2>
       <p class="intro" data-i18n="works_intro"></p>
-            <div class="chips" id="chips" role="group"></div>
+      <div class="chips" id="chips" role="group"></div>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -565,7 +605,7 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
     sphere:'<circle cx="100" cy="118" r="62"/><rect x="82" y="176" width="36" height="30"/>',
     waves:waves()
   };
-  function art(kind,mat,ex,plain){if(ex&&ex.img){var alt=((ex.title&&(ex.title[lang]||ex.title.fr))||'').replace(/"/g,'&quot;'),im='<img class="uimg" src="'+ex.img+'" alt="'+alt+'" draggable="false" decoding="async">';return plain?im:'<span class="uf" style="--bg:url(\''+ex.img+'\')">'+im+'</span>'}
+  function art(kind,mat,ex,plain){if(ex&&ex.img){var safeSrc=esc(ex.img),alt=((ex.title&&(ex.title[lang]||ex.title.fr))||'').replace(/"/g,'&quot;'),im='<img class="uimg" src="'+safeSrc+'" referrerpolicy="no-referrer" alt="'+alt+'" draggable="false" decoding="async">';return plain?im:'<span class="uf" style="--bg:url(\''+safeSrc.replace(/'/g,"\\'")+'\')">'+im+'</span>'}
     var n=++U,c=MAT[mat];
     return '<svg viewBox="0 0 200 240" aria-hidden="true"><defs>'+
       '<linearGradient id="m'+n+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".55" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></linearGradient>'+
@@ -587,7 +627,6 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
 
   var lang='fr',skin='aurora',filter='all',cur=0;
   try{var l0=localStorage.getItem('as-lang'),s0=localStorage.getItem('as-skin');if(T[l0])lang=l0;if(s0)skin=s0}catch(e){}
-  // Migration si ancien thème stocké
   var VALID_SKINS=['aurora','sunset','neon','ocean','frost','solar','orchid','mint'];
   if(VALID_SKINS.indexOf(skin)<0)skin='aurora';
 
@@ -616,7 +655,7 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
     $$('.sw').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.s===s)});
     try{localStorage.setItem('as-skin',s)}catch(e){}}
 
-  var cardsEl=$('#cards'),stageEl=$('#stage'),dotsEl=$('#sdots'),N=WORKS.length,cur=0,CV=[],DT=[],dragX=null,moved=false;
+  var cardsEl=$('#cards'),stageEl=$('#stage'),dotsEl=$('#sdots'),N=WORKS.length,CV=[],DT=[],dragX=null,moved=false;
   var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   function pad(n){return n<10?'0'+n:''+n}
   function layout(){var sg=lang==='ar'?-1:1;
@@ -630,12 +669,12 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
       el.style.filter=a===0?'none':'saturate(.75) blur('+(a===1?1:2.5)+'px)';
       el.style.pointerEvents=a>2?'none':'auto';el.tabIndex=a===0?0:-1;el.classList.toggle('on',a===0)});
     DT.forEach(function(el,i){el.classList.toggle('on',i===cur)})}
-  function caption(swap){var w=WORKS[cur],t=T[lang];
+  function caption(swap){var w=WORKS[cur],t=T[lang];if(!w)return;
     $('#snum').textContent=pad(cur+1)+' / '+pad(N);
     $('#stitle').textContent=wname(w,t);
     $('#smat').innerHTML='<span class="dotm" style="background:'+MATDOT[w[1]]+'"></span>'+t.mat[w[1]];
     if(swap){var c=$('#scap');c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap')}}
-  function go(i){cur=((i%N)+N)%N;layout();caption(true)}
+  function go(i){if(!N)return;cur=((i%N)+N)%N;layout();caption(true)}
   function renderShow(){var t=T[lang];CV.forEach(function(el,i){$('.lbl',el).textContent=wname(WORKS[i],t)});
     $('#aPrev').setAttribute('aria-label',t.prev);$('#aNext').setAttribute('aria-label',t.next);layout();caption(false)}
   (function(){
@@ -696,10 +735,7 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
     try{localStorage.setItem('as-lang',l)}catch(e){}}
   $$('.lang').forEach(function(b){b.onclick=function(){setLang(b.dataset.l)}});
 
-  // ⚠️ CHANGEMENT DE LA PHOTO ICI ⚠️
-  // La photo doit s'appeler "portrait.jpg" et se trouver dans le dossier "images"
   var PORTRAIT='images/portrait.jpg';
-  
   $('#pcard').classList.add('photo');$('#pcard').innerHTML='<img src="'+PORTRAIT+'" alt="Benbraik Toufik" draggable="false">';
 
   document.addEventListener('pointermove',function(e){var t=e.target.closest&&e.target.closest('.tilt');if(!t)return;var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
@@ -716,15 +752,23 @@ footer{max-width:1180px;margin-inline:auto;padding-block:26px 34px;border-top:1p
 
   setSkin(skin);setLang(lang);route();
 
-  // Œuvres ajoutées depuis l'admin (remplacent les exemples si il y en a)
-  fetch('/api/works').then(function(r){return r.json()}).then(function(d){
-    if(!Array.isArray(d)||!d.length)return;
-    var api=d.map(function(x){return ['u'+x.id,MATS.indexOf(x.mat)>=0?x.mat:'stone',{img:x.img,title:x.title||{},desc:x.desc||{},size:x.size,year:x.year,price:x.price}]});
-    WORKS=STATIC.concat(api);
+  // Connexion temps réel aux œuvres enregistrées dans Firebase Firestore
+  function applyFirestoreWorks(d){
+    if(!Array.isArray(d))return;
+    var sorted=d.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0)});
+    var api=sorted.map(function(x){
+      return ['u'+x.id,MATS.indexOf(x.mat)>=0?x.mat:'stone',{img:x.img||'',title:x.title||{},desc:x.desc||{},size:x.size||'',year:x.year||'',price:x.price||''}];
+    });
+    WORKS=api.concat(STATIC);
     filter='all';rebuildShow();renderChips();renderGrid();
-  }).catch(function(){});
+  }
+
+  if(typeof window.__firestoreSubscribe==='function'){
+    window.__firestoreSubscribe(applyFirestoreWorks);
+  }else{
+    window.__onFirestoreWorks=applyFirestoreWorks;
+  }
 })();
 </script>
-
 </body>
 </html>

@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Atelier Benbraik Toufik — Administration</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231C1917'/%3E%3Crect x='3' y='3' width='58' height='58' rx='11' stroke='%23B45309' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M20 46V18h11.5c5.2 0 8.5 2.7 8.5 7 0 2.9-1.6 5.1-4.3 6.1 3.4.9 5.3 3.4 5.3 6.9 0 4.8-3.6 8-9.3 8H20zm5.5-16.5h5.2c2.5 0 3.9-1.2 3.9-3.3 0-2.1-1.4-3.3-3.9-3.3h-5.2v6.6zm0 11.6h5.8c2.8 0 4.3-1.3 4.3-3.6 0-2.4-1.5-3.7-4.3-3.7h-5.8v7.3z' fill='%23FBF9F5'/%3E%3Cpath d='M44 18h10v4.8h-2.5V46h-5V22.8H44V18z' fill='%23D97706'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f9f7f3;
+      --surface: #ffffff;
+      --surface-alt: #f4f0e8;
+      --border: #e5dfd5;
+      --text: #1c1917;
+      --muted: #6c665f;
+      --accent: #92400e;
+      --accent-hover: #78350f;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #166534;
+      --success-bg: #f0fdf4;
+      --selected-bg: #1c1917;
+      --selected-text: #ffffff;
+    }
+    html.dark {
+      --bg: #11100f;
+      --surface: #191715;
+      --surface-alt: #24211e;
+      --border: #2e2a26;
+      --text: #f5f2ec;
+      --muted: #a8a29e;
+      --accent: #d97706;
+      --accent-hover: #f59e0b;
+      --danger: #f87171;
+      --danger-bg: #450a0a;
+      --success: #4ade80;
+      --success-bg: #052e16;
+      --selected-bg: #f5f2ec;
+      --selected-text: #1c1917;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background-color .2s, color .2s;
+    }
+    h1, h2 { font-family: 'Cormorant Garamond', Georgia, serif; margin: 0; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 24px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .container { max-width: 1180px; margin: 28px auto; padding: 0 20px; }
+    .login-card {
+      max-width: 440px;
+      margin: 56px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 34px;
+    }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      min-width: 0;
+    }
+    @media (max-width: 520px) {
+      .container { padding: 0 14px; margin: 18px auto; }
+      .card { padding: 18px; }
+    }
+    .field { margin-bottom: 16px; }
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .label-row label { margin-bottom: 0; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .preview-zone {
+      border: 1.5px dashed var(--muted);
+      border-radius: 14px;
+      background: var(--surface-alt);
+      padding: 16px;
+      margin-top: 10px;
+      margin-bottom: 16px;
+    }
+    .preview-empty {
+      text-align: center;
+      padding: 12px 8px;
+    }
+    .preview-filled {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    @media (max-width: 520px) {
+      .preview-filled { flex-direction: column; align-items: stretch; }
+    }
+    .preview-frame {
+      width: 140px;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1 / 1;
+    }
+    @media (max-width: 520px) {
+      .preview-frame { width: 100%; max-height: 220px; }
+    }
+    .preview-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .size-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media (max-width: 520px) { .size-grid { grid-template-columns: repeat(2, 1fr); } }
+    .size-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 6px;
+      cursor: pointer;
+      font-size: 12px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .size-btn.active { background: var(--selected-bg); color: var(--selected-text); border-color: var(--selected-bg); }
+    .size-btn.active .mono { color: inherit; opacity: 0.78; }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-ghost {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--text); }
+    .btn-danger {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--danger);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      margin: 12px 0 16px;
+    }
+    .filter-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--surface); color: var(--text); }
+    .work-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .work-item:last-child { border-bottom: none; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+    .toast {
+      position: fixed; bottom: 20px; left: 20px;
+      background: var(--selected-bg); color: var(--selected-text);
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 500; display: none; z-index: 50;
+    }
+    .alert-box {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+    }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .alert-success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    .notice {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    details.link-guide {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      background: var(--surface-alt);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    details.link-guide summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+    details.link-guide ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      line-height: 1.55;
+    }
+    details.link-guide li { margin-bottom: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="#1C1917"/><rect x="3" y="3" width="58" height="58" rx="11" stroke="#B45309" stroke-opacity="0.45" stroke-width="1.5"/><path d="M20 46V18h11.5c5.2 0 8.5 2.7 8.5 7 0 2.9-1.6 5.1-4.3 6.1 3.4.9 5.3 3.4 5.3 6.9 0 4.8-3.6 8-9.3 8H20zm5.5-16.5h5.2c2.5 0 3.9-1.2 3.9-3.3 0-2.1-1.4-3.3-3.9-3.3h-5.2v6.6zm0 11.6h5.8c2.8 0 4.3-1.3 4.3-3.6 0-2.4-1.5-3.7-4.3-3.7h-5.8v7.3z" fill="#FBF9F5"/><path d="M44 18h10v4.8h-2.5V46h-5V22.8H44V18z" fill="#D97706"/></svg>
+      <span>Benbraik Toufik</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeBtn" type="button" class="btn-secondary">Mode sombre</button>
+      <button id="logoutBtn" type="button" class="btn-secondary hidden">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="fileProtoNotice" class="notice hidden">
+      Ouvrez ce fichier depuis un serveur local (ex : Live Server dans VSCodium) ou votre site hébergé (https://) pour activer la connexion Firebase.
+    </div>
+
+    <section id="loginSection" class="login-card">
+      <h1 style="font-size: 32px; margin-bottom: 6px;">Connexion Atelier</h1>
+      <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">Administration de votre galerie · benbraik-sculpteur</p>
+      <div class="field">
+        <label for="adminEmail">Email</label>
+        <input type="email" id="adminEmail" placeholder="votre@email.com" />
+      </div>
+      <div class="field">
+        <label for="adminPass">Mot de passe</label>
+        <input type="password" id="adminPass" placeholder="••••••••" />
+      </div>
+      <button id="loginBtn" type="button" class="btn-primary">Se connecter</button>
+      <p id="loginError" style="color: var(--danger); font-size: 13px; margin-top: 12px;"></p>
+    </section>
+
+    <section id="adminSection" class="grid hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 id="formHeading" style="font-size: 28px;">Ajouter une œuvre</h2>
+          <button id="cancelEditBtn" type="button" class="btn-secondary hidden">Annuler</button>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <div class="label-row">
+            <label for="imageUrl">Lien de la photo (URL)</label>
+            <button id="clearUrlBtn" type="button" class="btn-ghost hidden">Effacer</button>
+          </div>
+          <input type="url" id="imageUrl" class="mono" style="color: var(--text); font-size: 13px;" placeholder="https://... (lien direct de l'image)" />
+          <div id="urlConvertedNote" class="hidden" style="margin-top:6px; font-size:12px; color:var(--accent); font-weight:500;">
+            Lien converti automatiquement en lien direct d’image.
+          </div>
+        </div>
+
+        <div class="preview-zone">
+          <div id="previewEmpty" class="preview-empty">
+            <strong style="font-size: 14px;">Collez le lien direct de l’image ci-dessus</strong><br />
+            <span style="font-size: 13px; color: var(--muted);">Compatible Top4top (lien direct), ImgBB, Google Drive et GitHub. Le format est détecté automatiquement.</span>
+          </div>
+          <div id="previewBox" class="preview-filled hidden">
+            <div class="preview-frame" id="previewFrame">
+              <img id="previewImg" referrerpolicy="no-referrer" alt="Aperçu sculpture" />
+              <span id="previewErrorText" class="hidden" style="font-size:12px; color:var(--danger); text-align:center; padding:8px;">Aperçu impossible</span>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div id="photoStatus" style="font-size:12px; font-weight:600; color:var(--accent); margin-bottom:4px;">Chargement de l'aperçu...</div>
+              <div id="photoMeta" class="mono" style="word-break:break-word;"></div>
+            </div>
+          </div>
+        </div>
+
+        <details class="link-guide">
+          <summary>Comment obtenir le bon lien de la photo ?</summary>
+          <ul>
+            <li><strong>Top4top / ImgBB / Postimages :</strong> ouvrez votre image, faites <strong>clic droit sur la photo → « Copier l’adresse de l’image »</strong> (n’utilisez pas le lien <span class="mono">/preview</span>).</li>
+            <li><strong>Google Drive :</strong> partagez en mode <em>« Tous les utilisateurs disposant du lien »</em> et collez le lien tel quel (conversion automatique).</li>
+            <li><strong>GitHub :</strong> collez le lien du fichier image (<span class="mono">github.com/.../blob/...</span>) — conversion automatique.</li>
+          </ul>
+        </details>
+
+        <div class="field">
+          <div class="label-row">
+            <label>Format / Size</label>
+            <span id="sizeModeLabel" class="mono">Choix manuel</span>
+          </div>
+          <div class="size-grid" id="sizeGrid">
+            <button type="button" class="size-btn" data-size="portrait">Portrait<br /><span class="mono">3:4</span></button>
+            <button type="button" class="size-btn active" data-size="square">Carré<br /><span class="mono">1:1</span></button>
+            <button type="button" class="size-btn" data-size="landscape">Paysage<br /><span class="mono">4:3</span></button>
+            <button type="button" class="size-btn" data-size="wide">Panoramique<br /><span class="mono">16:9</span></button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="titleFr">Titre de l'œuvre (FR)</label>
+          <input type="text" id="titleFr" placeholder="Ex : Buste en pierre" />
+        </div>
+        <div class="field">
+          <label for="titleAr">Titre de l'œuvre (AR)</label>
+          <input type="text" id="titleAr" dir="rtl" placeholder="مثال: تمثال نصفي" />
+        </div>
+        <div class="field">
+          <label for="matiere">Matière</label>
+          <select id="matiere">
+            <option value="stone">Pierre (حجر)</option>
+            <option value="wood">Bois (خشب)</option>
+            <option value="bronze">Bronze (برونز)</option>
+            <option value="clay">Argile (طين)</option>
+            <option value="metal">Métal (معدن)</option>
+          </select>
+        </div>
+
+        <div id="formFeedback" class="alert-box hidden" role="alert"></div>
+        <button id="saveBtn" type="button" class="btn-primary">Ajouter l'œuvre</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px;">
+          <h2 style="font-size: 28px;">Catalogue des œuvres</h2>
+          <span id="workCount" class="mono">0 œuvre</span>
+        </div>
+        <div style="margin-top: 14px;">
+          <input type="search" id="searchInput" placeholder="Rechercher par titre ou lien..." />
+        </div>
+        <div class="filter-bar" id="filterBar">
+          <button type="button" class="filter-btn active" data-mat="all">Toutes</button>
+          <button type="button" class="filter-btn" data-mat="stone">Pierre</button>
+          <button type="button" class="filter-btn" data-mat="wood">Bois</button>
+          <button type="button" class="filter-btn" data-mat="bronze">Bronze</button>
+          <button type="button" class="filter-btn" data-mat="clay">Argile</button>
+          <button type="button" class="filter-btn" data-mat="metal">Métal</button>
+        </div>
+        <div id="worksList">Chargement...</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    if (window.location.protocol === "file:") {
+      document.getElementById("fileProtoNotice").classList.remove("hidden");
+    }
+
+    const themeBtn = document.getElementById("themeBtn");
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle("dark", dark);
+      themeBtn.textContent = dark ? "Mode clair" : "Mode sombre";
+      try { localStorage.setItem("benbraik_admin_theme", dark ? "dark" : "light"); } catch {}
+    }
+    try { applyTheme(localStorage.getItem("benbraik_admin_theme") === "dark"); } catch {}
+    themeBtn.addEventListener("click", () => {
+      applyTheme(!document.documentElement.classList.contains("dark"));
+    });
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4IVgV90xCC0jK3623sgzD_ctxTHF0wJE",
+      authDomain: "benbraik-sculpteur.firebaseapp.com",
+      projectId: "benbraik-sculpteur",
+      storageBucket: "benbraik-sculpteur.firebasestorage.app",
+      messagingSenderId: "890726432876",
+      appId: "1:890726432876:web:d3819de83d84d5c5a81849"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let selectedSize = "square";
+    let detectedDims = null;
+    let suppressNextAutoDetect = false;
+    let editingId = null;
+    let allWorks = [];
+    let activeMatFilter = "all";
+
+    const ASPECT_RATIOS = {
+      portrait: "3 / 4",
+      square: "1 / 1",
+      landscape: "4 / 3",
+      wide: "16 / 9"
+    };
+
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.style.display = "block";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toastEl.style.display = "none"; }, 3500);
+    }
+
+    const feedbackEl = document.getElementById("formFeedback");
+    function showFormFeedback(msg, isError) {
+      feedbackEl.textContent = msg;
+      feedbackEl.className = "alert-box " + (isError ? "alert-error" : "alert-success");
+      feedbackEl.classList.remove("hidden");
+    }
+    function clearFormFeedback() {
+      feedbackEl.classList.add("hidden");
+      feedbackEl.textContent = "";
+    }
+
+    function setActiveSize(size, autoLabel) {
+      selectedSize = size;
+      document.querySelectorAll(".size-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.size === size);
+      });
+      document.getElementById("sizeModeLabel").textContent = autoLabel ? "Auto-sélectionné" : "Choix manuel";
+      document.getElementById("previewFrame").style.aspectRatio = ASPECT_RATIOS[size] || "1 / 1";
+    }
+
+    document.querySelectorAll(".size-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setActiveSize(btn.dataset.size, false));
+    });
+
+    function detectSize(w, h) {
+      const r = w / h;
+      if (r >= 1.55) return { key: "wide", label: "Panoramique 16:9" };
+      if (r >= 1.12) return { key: "landscape", label: "Paysage 4:3" };
+      if (r <= 0.85) return { key: "portrait", label: "Portrait 3:4" };
+      return { key: "square", label: "Carré 1:1" };
+    }
+
+    const imageUrlInput = document.getElementById("imageUrl");
+    const clearUrlBtn = document.getElementById("clearUrlBtn");
+    const urlConvertedNote = document.getElementById("urlConvertedNote");
+    const previewEmpty = document.getElementById("previewEmpty");
+    const previewBox = document.getElementById("previewBox");
+    const previewImg = document.getElementById("previewImg");
+    const previewErrorText = document.getElementById("previewErrorText");
+    const photoStatus = document.getElementById("photoStatus");
+    const photoMeta = document.getElementById("photoMeta");
+
+    function normalizeImageUrl(rawInput) {
+      const trimmed = rawInput.trim();
+      if (!trimmed) return "";
+      const gdriveFile = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+      if (gdriveFile) return "https://lh3.googleusercontent.com/d/" + gdriveFile[1];
+      const gdriveId = trimmed.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([a-zA-Z0-9_-]+)/i);
+      if (gdriveId) return "https://lh3.googleusercontent.com/d/" + gdriveId[1];
+      const ghBlob = trimmed.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/i);
+      if (ghBlob) return "https://raw.githubusercontent.com/" + ghBlob[1] + "/" + ghBlob[2] + "/" + ghBlob[3];
+      if (/^https?:\/\/(?:www\.)?dropbox\.com\//i.test(trimmed)) {
+        try {
+          const parsed = new URL(trimmed);
+          parsed.searchParams.delete("dl");
+          parsed.searchParams.set("raw", "1");
+          return parsed.toString();
+        } catch {}
+      }
+      return trimmed;
+    }
+
+    function isLikelyWebViewerUrl(rawUrl) {
+      const trimmed = rawUrl.trim();
+      if (!/^https?:\/\//i.test(trimmed)) return false;
+      if (/top4top\.me\/.*\/(?:preview|file)(?:[?#].*)?$/i.test(trimmed)) return true;
+      if (/^https?:\/\/(?:www\.)?ibb\.co\/[^/]+$/i.test(trimmed)) return true;
+      if (/^https?:\/\/(?:www\.)?postimg\.cc\/[^/]+$/i.test(trimmed)) return true;
+      if (/^https?:\/\/(?:www\.)?imgur\.com\/(?!a\/|gallery\/)?[a-zA-Z0-9]+$/i.test(trimmed)) return true;
+      return false;
+    }
+
+    function updateUrlPreview(url) {
+      const trimmed = url.trim();
+      clearUrlBtn.classList.toggle("hidden", !trimmed);
+      const normalized = /^https?:\/\//i.test(trimmed) ? normalizeImageUrl(trimmed) : trimmed;
+      urlConvertedNote.classList.toggle("hidden", !(trimmed && normalized !== trimmed));
+
+      if (isLikelyWebViewerUrl(normalized)) {
+        previewEmpty.classList.add("hidden");
+        previewBox.classList.remove("hidden");
+        previewImg.classList.add("hidden");
+        previewImg.removeAttribute("src");
+        previewErrorText.classList.remove("hidden");
+        previewErrorText.textContent = "Lien de page web";
+        photoStatus.style.color = "var(--danger)";
+        photoStatus.textContent = "Ce lien ouvre une page web (ex : /preview), pas l'image directe.";
+        photoMeta.textContent = "Faites un clic droit sur votre photo → « Copier l'adresse de l'image » et collez-la ici.";
+        detectedDims = null;
+        return;
+      }
+
+      const isPreviewable = /^https?:\/\//i.test(normalized) || normalized.startsWith("data:");
+      if (!isPreviewable) {
+        previewEmpty.classList.remove("hidden");
+        previewBox.classList.add("hidden");
+        previewImg.removeAttribute("src");
+        detectedDims = null;
+        return;
+      }
+      previewEmpty.classList.add("hidden");
+      previewBox.classList.remove("hidden");
+      previewImg.classList.remove("hidden");
+      previewErrorText.classList.add("hidden");
+      previewErrorText.textContent = "Aperçu impossible";
+      photoStatus.style.color = "var(--accent)";
+      photoStatus.textContent = "Chargement de l'aperçu...";
+      photoMeta.textContent = "";
+      previewImg.src = normalized;
+    }
+
+    previewImg.addEventListener("load", () => {
+      const w = previewImg.naturalWidth;
+      const h = previewImg.naturalHeight;
+      previewImg.classList.remove("hidden");
+      previewErrorText.classList.add("hidden");
+      if (w > 0 && h > 0) {
+        detectedDims = { width: w, height: h };
+        const detected = detectSize(w, h);
+        if (!suppressNextAutoDetect) {
+          setActiveSize(detected.key, true);
+          photoStatus.style.color = "var(--accent)";
+          photoStatus.textContent = "Format détecté automatiquement : " + detected.label;
+          showToast("Format détecté : " + detected.label);
+        } else {
+          suppressNextAutoDetect = false;
+          photoStatus.style.color = "var(--accent)";
+          photoStatus.textContent = "Aperçu chargé";
+        }
+        photoMeta.textContent = "Dimensions détectées : " + w + " × " + h + " px";
+      } else {
+        suppressNextAutoDetect = false;
+      }
+    });
+
+    previewImg.addEventListener("error", () => {
+      suppressNextAutoDetect = false;
+      detectedDims = null;
+      previewImg.classList.add("hidden");
+      previewErrorText.classList.remove("hidden");
+      previewErrorText.textContent = "Aperçu impossible";
+      photoStatus.style.color = "var(--danger)";
+      photoStatus.textContent = "Impossible d'afficher ce lien comme image.";
+      photoMeta.textContent = "Ouvrez l'image sur votre hébergeur, faites clic droit → « Copier l'adresse de l'image » (ou utilisez Google Drive).";
+    });
+
+    imageUrlInput.addEventListener("input", () => {
+      clearFormFeedback();
+      suppressNextAutoDetect = false;
+      updateUrlPreview(imageUrlInput.value);
+    });
+
+    clearUrlBtn.addEventListener("click", () => {
+      clearFormFeedback();
+      imageUrlInput.value = "";
+      suppressNextAutoDetect = false;
+      updateUrlPreview("");
+      imageUrlInput.focus();
+    });
+
+    function resetForm() {
+      editingId = null;
+      suppressNextAutoDetect = false;
+      document.getElementById("formHeading").textContent = "Ajouter une œuvre";
+      document.getElementById("saveBtn").textContent = "Ajouter l'œuvre";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+      document.getElementById("titleFr").value = "";
+      document.getElementById("titleAr").value = "";
+      document.getElementById("matiere").value = "stone";
+      imageUrlInput.value = "";
+      updateUrlPreview("");
+      setActiveSize("square", false);
+    }
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      clearFormFeedback();
+      resetForm();
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const email = document.getElementById("adminEmail").value;
+      const pass = document.getElementById("adminPass").value;
+      document.getElementById("loginError").textContent = "";
+      signInWithEmailAndPassword(auth, email, pass).catch((err) => {
+        document.getElementById("loginError").textContent = "Erreur de connexion : " + (err.message || "Email ou mot de passe incorrect.");
+      });
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      document.getElementById("loginSection").classList.toggle("hidden", !!user);
+      document.getElementById("adminSection").classList.toggle("hidden", !user);
+      document.getElementById("logoutBtn").classList.toggle("hidden", !user);
+      if (user) loadWorks();
+    });
+
+    const saveBtn = document.getElementById("saveBtn");
+    saveBtn.addEventListener("click", async () => {
+      clearFormFeedback();
+      const titleFr = document.getElementById("titleFr").value.trim();
+      const titleAr = document.getElementById("titleAr").value.trim();
+      const mat = document.getElementById("matiere").value;
+      const rawUrl = imageUrlInput.value.trim();
+
+      if (!titleFr) {
+        showFormFeedback("Veuillez remplir le titre (FR) avant d'ajouter l'œuvre.", true);
+        document.getElementById("titleFr").focus();
+        return;
+      }
+      if (!rawUrl) {
+        showFormFeedback("Veuillez coller le lien de la photo (URL).", true);
+        imageUrlInput.focus();
+        return;
+      }
+
+      const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? normalizeImageUrl(rawUrl) : rawUrl;
+      if (isLikelyWebViewerUrl(normalizedUrl)) {
+        showFormFeedback("Ce lien mène vers une page web (ex : /preview), pas vers l'image directe. Faites clic droit sur la photo → « Copier l'adresse de l'image ».", true);
+        imageUrlInput.focus();
+        return;
+      }
+
+      const finalImg = /^https?:\/\//i.test(normalizedUrl)
+        ? normalizedUrl
+        : "images/" + normalizedUrl.replace(/^\/+/, "").replace(/^images\//i, "");
+
+      const payload = {
+        title: { fr: titleFr, ar: titleAr, en: titleFr },
+        mat,
+        img: finalImg,
+        size: selectedSize,
+        ...(detectedDims ? { dimensions: detectedDims } : {})
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Enregistrement...";
+      try {
+        if (editingId) {
+          await updateDoc(doc(db, "oeuvres", editingId), payload);
+          showFormFeedback("Œuvre mise à jour dans le catalogue !", false);
+          showToast("Œuvre mise à jour !");
+        } else {
+          await addDoc(collection(db, "oeuvres"), { ...payload, createdAt: Date.now() });
+          showFormFeedback("Œuvre ajoutée au catalogue avec succès !", false);
+          showToast("Œuvre ajoutée au catalogue !");
+        }
+        resetForm();
+        await loadWorks();
+      } catch (err) {
+        showFormFeedback("Erreur : " + (err && err.message ? err.message : "Enregistrement refusé."), true);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = editingId ? "Enregistrer" : "Ajouter l'œuvre";
+      }
+    });
+
+    document.getElementById("searchInput").addEventListener("input", renderWorks);
+    document.querySelectorAll(".filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeMatFilter = btn.dataset.mat;
+        document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderWorks();
+      });
+    });
+
+    function renderWorks() {
+      const list = document.getElementById("worksList");
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const items = allWorks.filter((w) => {
+        if (activeMatFilter !== "all" && w.mat !== activeMatFilter) return false;
+        if (!q) return true;
+        return (
+          (w.title?.fr || "").toLowerCase().includes(q) ||
+          (w.title?.ar || "").toLowerCase().includes(q) ||
+          (w.img || "").toLowerCase().includes(q)
+        );
+      });
+      list.innerHTML = "";
+      document.getElementById("workCount").textContent = allWorks.length + (allWorks.length > 1 ? " œuvres" : " œuvre");
+      if (!items.length) {
+        list.innerHTML = "<p style='color:var(--muted)'>Aucune œuvre trouvée.</p>";
+        return;
+      }
+      items.forEach((data) => {
+        const row = document.createElement("div");
+        row.className = "work-item";
+
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.alignItems = "center";
+        left.style.gap = "12px";
+        left.style.minWidth = "0";
+        left.style.flex = "1";
+
+        const thumb = document.createElement("img");
+        thumb.setAttribute("referrerpolicy", "no-referrer");
+        thumb.src = data.img || "";
+        thumb.alt = data.title?.fr || "Sculpture";
+        thumb.style.width = "48px";
+        thumb.style.height = "48px";
+        thumb.style.objectFit = "cover";
+        thumb.style.borderRadius = "8px";
+        thumb.style.border = "1px solid var(--border)";
+        thumb.style.flexShrink = "0";
+
+        const info = document.createElement("div");
+        info.style.minWidth = "0";
+        const titleEl = document.createElement("strong");
+        titleEl.textContent = data.title?.fr || "Sans titre";
+        const metaEl = document.createElement("div");
+        metaEl.className = "mono";
+        metaEl.style.overflow = "hidden";
+        metaEl.style.textOverflow = "ellipsis";
+        metaEl.style.whiteSpace = "nowrap";
+        metaEl.textContent = data.mat + " · " + (data.size || "auto") + " · " + (data.img || "");
+
+        thumb.addEventListener("error", () => {
+          thumb.style.display = "none";
+          metaEl.textContent = data.mat + " · " + (data.size || "auto") + " · image inaccessible (" + (data.img || "") + ")";
+          metaEl.style.color = "var(--danger)";
+        });
+
+        info.appendChild(titleEl);
+        info.appendChild(metaEl);
+        left.appendChild(thumb);
+        left.appendChild(info);
+
+        const actions = document.createElement("div");
+        actions.style.display = "flex";
+        actions.style.gap = "6px";
+        actions.style.flexShrink = "0";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-secondary";
+        editBtn.textContent = "Modifier";
+        editBtn.addEventListener("click", () => {
+          clearFormFeedback();
+          editingId = data.id;
+          document.getElementById("formHeading").textContent = "Modifier l'œuvre";
+          document.getElementById("saveBtn").textContent = "Enregistrer";
+          document.getElementById("cancelEditBtn").classList.remove("hidden");
+          document.getElementById("titleFr").value = data.title?.fr || "";
+          document.getElementById("titleAr").value = data.title?.ar || "";
+          document.getElementById("matiere").value = data.mat || "stone";
+          imageUrlInput.value = data.img || "";
+          setActiveSize(data.size || "square", false);
+          suppressNextAutoDetect = true;
+          updateUrlPreview(data.img || "");
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Supprimer";
+        delBtn.addEventListener("click", async () => {
+          if (delBtn.dataset.confirm !== "1") {
+            delBtn.dataset.confirm = "1";
+            delBtn.textContent = "Confirmer ?";
+            setTimeout(() => { delBtn.dataset.confirm = ""; delBtn.textContent = "Supprimer"; }, 3000);
+            return;
+          }
+          try {
+            await deleteDoc(doc(db, "oeuvres", data.id));
+            showToast("Œuvre supprimée.");
+            await loadWorks();
+          } catch (err) {
+            showFormFeedback("Erreur lors de la suppression : " + (err && err.message ? err.message : "Permission refusée"), true);
+          }
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(left);
+        row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    async function loadWorks() {
+      try {
+        const snap = await getDocs(collection(db, "oeuvres"));
+        allWorks = [];
+        snap.forEach((d) => allWorks.push({ id: d.id, ...d.data() }));
+        renderWorks();
+      } catch (err) {
+        document.getElementById("worksList").innerHTML =
+          "<p style='color:var(--danger)'>Impossible de charger les œuvres : " + (err && err.message ? err.message : "") + "</p>";
+      }
+    }
+  </script>
+</body>
+</html>
